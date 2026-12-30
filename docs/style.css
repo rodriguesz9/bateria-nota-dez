@@ -1,0 +1,118 @@
+@font-face { font-family: Sansita; font-weight: 400; font-display: swap; src: url(sansita-400.woff2) format('woff2'); }
+@font-face { font-family: Sansita; font-weight: 700; font-display: swap; src: url(sansita-700.woff2) format('woff2'); }
+@font-face { font-family: Sansita; font-weight: 900; font-display: swap; src: url(sansita-900.woff2) format('woff2'); }
+
+/* campo: the flag. tinta: drum shells and type. pele: drum skins. golpe: a stroke. */
+:root, [data-theme="0"] { --campo: #f7a8cb; --tinta: #0b4f37; --pele: #ffffff; --golpe: #d3226f; }
+[data-theme="1"] { --campo: #a9d2f7; --tinta: #0d3380; --pele: #ffffff; --golpe: #1668dc; }
+[data-theme="2"] { --campo: #ffffff; --tinta: #7d0f1b; --pele: #ffe1e1; --golpe: #dd1f2f; }
+[data-theme="3"] { --campo: #ffd233; --tinta: #14307a; --pele: #ffffff; --golpe: #1c5fd6; }
+
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--campo); color: var(--tinta); font: 400 1rem/1.35 Sansita, Georgia, serif; -webkit-text-size-adjust: 100%; }
+button, input, output { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+main {
+  display: grid; min-height: 100dvh; max-width: 1680px; margin: 0 auto; padding: 24px 32px 16px; column-gap: 40px;
+  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr auto;
+  grid-template-areas: "head stage" "command stage" "knobs stage" "knobs score" "foot foot";
+}
+header { grid-area: head; }
+h1 { font-weight: 900; font-size: 3.9rem; line-height: .84; letter-spacing: -.025em; text-wrap: balance; }
+header p { margin-top: 14px; font-size: 1.06rem; max-width: 30ch; }
+
+.command { grid-area: command; display: flex; align-items: center; gap: 14px; margin: 18px 0; flex-wrap: wrap; }
+.play, .break { border-radius: 50%; display: grid; place-items: center; text-align: center; transition: transform .12s ease-out; }
+/* The two buttons are drums seen from above, like the ones on the avenue. */
+.play { width: 148px; height: 148px; background: var(--pele); border: 11px solid var(--tinta); font-weight: 900; font-size: 1.75rem; }
+.break { width: 104px; height: 104px; background: var(--tinta); color: var(--pele); font-weight: 700; font-size: 1.02rem; line-height: 1.05; padding: 6px; }
+.play:active:enabled, .break:active:enabled { transform: scale(.95); }
+.play[aria-pressed="true"] { background: var(--golpe); color: #fff; }
+.break[data-on] { background: var(--golpe); color: #fff; }
+.play:disabled { cursor: default; font-size: 1.3rem; }
+.break:disabled { cursor: default; background: none; color: var(--tinta); border: 3px solid var(--tinta); }
+.break[data-on]:disabled { background: var(--golpe); color: #fff; border-color: var(--golpe); }
+.error { flex-basis: 100%; font-weight: 700; }
+
+.knobs { grid-area: knobs; display: grid; gap: 10px; align-content: start; }
+.knobs label { display: grid; grid-template-columns: 1fr auto; }
+.knobs output { font-weight: 700; font-variant-numeric: tabular-nums; }
+input[type=range] { grid-column: 1 / -1; appearance: none; width: 100%; height: 28px; background: none; cursor: pointer; margin: 0; }
+input[type=range]::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: var(--tinta); }
+input[type=range]::-moz-range-track { height: 5px; border-radius: 3px; background: var(--tinta); }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; margin-top: -9.5px; border-radius: 50%; background: var(--pele); border: 5px solid var(--tinta); }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--pele); border: 5px solid var(--tinta); }
+
+.stage { grid-area: stage; position: relative; min-height: 380px; height: calc(100dvh - 370px); }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; border-radius: 12px; }
+.hint { position: absolute; bottom: 4px; left: 0; pointer-events: none; font-weight: 700; transition: opacity .25s; }
+.hint[data-done] { opacity: 0; }
+
+.score { grid-area: score; align-self: end; }
+.grid { display: grid; gap: 1px 0; }
+.row { display: grid; grid-template-columns: 104px repeat(16, minmax(0, 1fr)); align-items: center; }
+.row .name { text-align: left; font-weight: 700; height: 25px; padding-right: 8px; white-space: nowrap; }
+.row .name[aria-pressed="true"] { text-decoration: line-through; text-decoration-thickness: 2px; font-weight: 400; }
+.row .name:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.row .name[aria-pressed="true"]:hover { text-decoration-line: line-through underline; }
+.cell { height: 25px; display: grid; place-items: center; position: relative; }
+.cell:nth-child(4n+2)::before { content: ''; position: absolute; left: 0; top: 1px; bottom: 1px; width: 2px; background: var(--tinta); opacity: .35; }
+.cell i { display: block; border-radius: 50%; width: 5px; height: 5px; background: var(--tinta); opacity: .4; }
+.cell[data-s="0"] i { width: 21px; height: 21px; opacity: 1; background: var(--pele); border: 4px solid var(--tinta); }
+.cell[data-s="1"] i { width: 13px; height: 13px; opacity: 1; background: var(--tinta); }
+.cell[data-s="2"] i { width: 17px; height: 17px; opacity: 1; background: none; border: 3px solid var(--tinta); }
+.cell:hover i { outline: 2px solid var(--tinta); outline-offset: 1px; }
+.cell[data-hit] i { background: var(--golpe); border-color: var(--golpe); }
+.muted .cell i { opacity: .35; }
+
+.text { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; padding: 6px 0; }
+.text:hover:enabled, footer a:hover { text-decoration-thickness: 4px; }
+.text:disabled { opacity: .55; cursor: default; }
+footer { grid-area: foot; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; margin-top: 12px; }
+footer a { color: inherit; font-weight: 700; text-underline-offset: 3px; text-decoration-thickness: 2px; padding: 6px 0; }
+fieldset { border: 0; padding: 0; display: flex; align-items: center; gap: 6px; margin-left: auto; }
+legend { float: left; padding: 0; margin-right: 6px; }
+#themes label { position: relative; width: 32px; height: 32px; display: grid; place-items: center; cursor: pointer; }
+#themes input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+#themes i { width: 24px; height: 24px; border-radius: 50%; border: 5px solid var(--tinta); background: var(--campo); box-shadow: 0 0 0 2px #fff; }
+#themes input:checked + i { box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--tinta); }
+#themes input:focus-visible + i { outline: 3px solid var(--tinta); outline-offset: 6px; }
+
+@media (max-width: 1100px) {
+  main { grid-template-columns: 250px minmax(0, 1fr); column-gap: 24px; padding: 20px 20px 12px; }
+  h1 { font-size: 3.2rem; }
+  .play { width: 130px; height: 130px; }
+  .break { width: 96px; height: 96px; }
+}
+@media (max-width: 860px) {
+  main {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 16px 14px;
+    grid-template-areas: "head" "stage" "command" "score" "knobs" "foot"; row-gap: 14px;
+  }
+  h1 { font-size: clamp(2.5rem, 12.5vw, 4.4rem); }
+  header p { margin-top: 8px; max-width: 44ch; }
+  .stage { height: auto; min-height: 0; }
+  .stage canvas { height: 48vw !important; min-height: 190px; max-height: 420px; }
+  .hint { position: static; margin-top: 6px; }
+  #stage { position: static; height: 100%; }
+  .command { margin: 0; justify-content: center; }
+  .row { grid-template-columns: repeat(16, minmax(0, 1fr)); }
+  .row .name { grid-column: 1 / -1; height: 30px; justify-self: start; }
+  .cell { height: 34px; }
+  .knobs { gap: 14px; }
+  fieldset { margin-left: 0; }
+  .text, footer a { padding: 10px 0; }
+}
+/* On a phone each instrument takes two lines, one per bar, so a finger fits every cell. */
+@media (max-width: 480px) {
+  .grid { gap: 12px 0; }
+  .row { grid-template-columns: 82px repeat(8, minmax(0, 1fr)); }
+  .row .name { grid-column: 1; grid-row: 1 / 3; height: 60px; padding-right: 4px; }
+  .cell { height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .play, .break, .hint { transition: none; } }

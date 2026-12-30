@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bateria nota dez</title>
+<meta name="description" content="Uma bateria de escola de samba com até 300 ritmistas, sintetizada do zero em Go e tocada no navegador.">
+<meta name="theme-color" content="#f7a8cb">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="sansita-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1 data-t="title">Bateria nota dez</h1>
+    <p data-t="lead">Uma escola de samba inteira feita de conta matemática. Nenhum som foi gravado.</p>
+  </header>
+
+  <section class="stage">
+    <canvas id="stage" tabindex="0" role="application"></canvas>
+    <p class="hint" id="hint" data-t="ear">Arraste o ouvido e ande pela bateria</p>
+    <p class="unseen" id="near" aria-live="polite"></p>
+  </section>
+
+  <div class="command">
+    <button id="play" class="play" disabled><span id="playText">Afinando…</span></button>
+    <button id="break" class="break" disabled><span id="breakText">Paradinha</span></button>
+    <p id="error" class="error" role="alert" hidden data-t="failedHelp"></p>
+  </div>
+
+  <div class="knobs">
+    <label><span data-t="bpm">Andamento</span><output id="bpmOut">138</output>
+      <input id="bpm" type="range" min="60" max="170" step="1" value="138"></label>
+    <label><span data-t="balanco">Balanço</span><output id="balancoOut">normal</output>
+      <input id="balanco" type="range" min="0" max="2" step="0.1" value="1"></label>
+    <label><span data-t="players">Ritmistas</span><output id="playersOut">250</output>
+      <input id="players" type="range" min="9" max="300" step="1" value="250"></label>
+  </div>
+
+  <section class="score">
+    <div id="grid" class="grid" role="group"></div>
+  </section>
+
+  <footer>
+    <button id="wav" class="text" data-t="wav" disabled>Baixar áudio</button>
+    <button id="share" class="text" data-t="share">Copiar link</button>
+    <button id="reset" class="text" data-t="reset" hidden>Voltar ao arranjo original</button>
+    <fieldset id="themes"><legend data-t="colours">Cores</legend></fieldset>
+    <a href="https://github.com/rodriguesz9/bateria-nota-dez" data-t="code">Código no GitHub</a>
+    <button id="lang" class="text" lang="en">English</button>
+  </footer>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>
